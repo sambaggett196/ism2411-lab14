@@ -1,3 +1,8 @@
+# Self-Assessment Questions
+# 1. Flag feels like the most ambiguous cleaning decision. The flag keeps the row and marks it as questionable, but it still has to be decided whether it counts in each total. Additional information I would want is invoices, payments, and shipping records to show what happened.
+# 2. Yes, all of my comments make sense, to where if someone read my dataset they would understand why I made each decision.
+# 3. After running describe(), the most important thing I noticed about the dataset was that 3 rows out of almost 7,000 majorly distorted the result. 
+
 # Exercise 1
 import pandas as pd
 
@@ -17,12 +22,16 @@ print(df.columns.tolist())
 # Exercise 3:
 print("Shape before cleaning:", df.shape)
 
+
 df['order_date'] = df['order_date'].replace(['TBD', 'unknown', '00/00/0000'], pd.NA)
+# order_date: "TBD", "unknown", "00/00/0000", aren't valid dates, but pandas doesn't count them as missing so you have to mark them as missing so they get dropped.
 
 df = df.dropna(subset=['order_id', 'order_date']).copy()
+# order_id and order_date: these are essential for identifying unique orders and when it happened. Filling them would mean making up false data, so drop those rows.
 
 quantity_mean = df.loc[df['quantity_sold'] != 9999, 'quantity_sold'].mean()
 df['quantity_sold'] = df['quantity_sold'].fillna(quantity_mean)
+# quantity_sold: about 2% of the original values are missing, so you fill with the mean to keep those rows. Leave 9999 out of the calculation because it represents a placeholder value that inflates the mean.
 
 print("Shape after cleaning:", df.shape)
 print(df[['order_id', 'order_date', 'quantity_sold']].isnull().sum())
