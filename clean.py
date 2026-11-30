@@ -26,3 +26,47 @@ df['quantity_sold'] = df['quantity_sold'].fillna(quantity_mean)
 
 print("Shape after cleaning:", df.shape)
 print(df[['order_id', 'order_date', 'quantity_sold']].isnull().sum())
+
+# Exercise 4:
+df['order_date'] = pd.to_datetime(df['order_date'], errors='coerce')
+print("Dates that became NaT:", df['order_date'].isna().sum())
+
+df['unit_price'] = (df['unit_price'].str.replace('$', '', regex=False).str.replace(',', '', regex=False).astype(float))
+
+df['quantity_sold'] = df['quantity_sold'].astype(int)
+df['revenue'] = (df['unit_price'] * df['quantity_sold']).round(2)
+
+print(df.dtypes)
+
+# Exercise 5:
+print("Duplicate rows:", df.duplicated().sum())
+
+print("Shape before removing duplicates:", df.shape)
+df = df.drop_duplicates()
+print("Shape after removing duplicates:", df.shape)
+print("Duplicates remaining:", df.duplicated().sum())
+
+# Exercise 6:
+print("Shape before:", df.shape)
+df = df[df['quantity_sold'] != 9999].copy()
+print("Shape after:", df.shape)
+
+print(df.describe())
+# quantity_sold has a min of 0.00. This could be because of cancelled orders or entry error and can be double checked with a sales record.
+# unit_price has a median of 39.00 but a mean of 168.21. This could be because most of the items sold are at a low price, while a few expensive items pull the mean upward.
+
+# Drop the rows with a quantity of 9999. It's a place holder, not a real order, so keeping it inflates the quantity and revenue results.
+
+# Exercise 7:
+from pathlib import Path
+
+Path('data').mkdir(exist_ok=True)
+
+df.to_csv('data/clean_sales.csv', index=False)
+
+print("Without parse dates:")
+pd.read_csv('data/clean_sales.csv').info()
+
+df = pd.read_csv('data/clean_sales.csv', parse_dates=['order_date'])
+print("With parse dates:")
+df.info()
